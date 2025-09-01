@@ -1,0 +1,56 @@
+<html>
+<head>
+  <title>URL Shortener Service</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"></link>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center justify-center p-4">
+  <div class="max-w-xl w-full bg-white rounded-lg shadow-lg p-6">
+    <h1 class="text-3xl font-bold mb-6 text-center text-indigo-600">URL Shortener Service</h1>
+    <form id="shortenForm" class="flex flex-col space-y-4">
+      <input type="url" id="originalUrl" placeholder="Enter your long URL here" required class="border border-gray-300 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <button type="submit" class="bg-indigo-600 text-white py-3 rounded-md hover:bg-indigo-700 transition">Shorten URL</button>
+    </form>
+    <div id="result" class="mt-6 text-center text-lg text-green-600 break-words"></div>
+    <div id="error" class="mt-6 text-center text-lg text-red-600 break-words"></div>
+  </div>
+
+  <script>
+    // Frontend JavaScript to call backend API
+    const form = document.getElementById('shortenForm');
+    const resultDiv = document.getElementById('result');
+    const errorDiv = document.getElementById('error');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      resultDiv.textContent = '';
+      errorDiv.textContent = '';
+
+      const originalUrl = document.getElementById('originalUrl').value.trim();
+      if (!originalUrl) {
+        errorDiv.textContent = 'Please enter a valid URL.';
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/shorten', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ originalUrl })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          const shortUrl = window.location.origin + '/' + data.shortId;
+          resultDiv.innerHTML = `Short URL: <a href="${shortUrl}" target="_blank" class="text-indigo-700 underline">${shortUrl}</a>`;
+        } else {
+          errorDiv.textContent = data.error || 'Something went wrong.';
+        }
+      } catch (err) {
+        errorDiv.textContent = 'Failed to connect to the server.';
+      }
+    });
+  </script>
+</body>
+</html>
